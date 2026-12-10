@@ -128,6 +128,16 @@ public:
         return buffer_[(head_ + size_ - 1) & mask_];
     }
 
+    reference At(size_t index)
+    {
+        return buffer_[(head_ + index - 1) & mask_];
+    }
+
+    const_reference At(size_t index) const
+    {
+        return buffer_[(head_ + index - 1) & mask_];
+    }
+
     bool Empty() const
     {
         return size_ == 0;
