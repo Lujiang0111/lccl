@@ -132,7 +132,7 @@ class PrebuildClass:
 
             rm_path(dep_lib_dir / link_name)
             subprocess.run(
-                f"cd {dir} && ln -sf {so_file_name} {link_name}",
+                f"cd {dep_lib_dir} && ln -sf {so_file_name} {link_name}",
                 check=False,
                 shell=True,
             )
