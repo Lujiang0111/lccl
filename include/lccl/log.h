@@ -1,6 +1,7 @@
 ﻿#ifndef LCCL_INCLUDE_LCCL_LOG_H_
 #define LCCL_INCLUDE_LCCL_LOG_H_
 
+#include <memory>
 #include <string>
 #include "lccl.h"
 #include "lccl/oss/fmt.h"

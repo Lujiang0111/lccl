@@ -1,6 +1,7 @@
 ﻿#if defined(_MSC_VER)
 #else
 #include <unistd.h>
+#include <cerrno>
 #include "lccl/socket.h"
 #include "event/epoll_multiplex.h"
 
