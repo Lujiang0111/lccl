@@ -108,6 +108,20 @@ public:
         return true;
     }
 
+    void Clear(bool reset = false)
+    {
+        if (reset)
+        {
+            for (size_t i = 0; i < size_; ++i)
+            {
+                buffer_[(head_ + i) & mask_] = T{};
+            }
+        }
+
+        head_ = 0;
+        size_ = 0;
+    }
+
     reference Front()
     {
         return buffer_[head_];
@@ -130,12 +144,12 @@ public:
 
     reference At(size_t index)
     {
-        return buffer_[(head_ + index - 1) & mask_];
+        return buffer_[(head_ + index) & mask_];
     }
 
     const_reference At(size_t index) const
     {
-        return buffer_[(head_ + index - 1) & mask_];
+        return buffer_[(head_ + index) & mask_];
     }
 
     bool Empty() const
@@ -156,20 +170,6 @@ public:
     size_t Capacity() const
     {
         return buffer_.size();
-    }
-
-    void Clear(bool reset = false)
-    {
-        if (reset)
-        {
-            for (size_t i = 0; i < size_; ++i)
-            {
-                buffer_[(head_ + i) & mask_] = T{};
-            }
-        }
-
-        head_ = 0;
-        size_ = 0;
     }
 
 private:
@@ -262,6 +262,29 @@ public:
 
         tail_.store(head, std::memory_order_release);
         return true;
+    }
+
+    // 仅消费者线程调用
+    void Clear(bool reset = false)
+    {
+        const size_t tail = tail_.load(std::memory_order_relaxed);
+        const size_t head = head_.load(std::memory_order_acquire);
+        cached_head_ = head;
+
+        if (head == tail)
+        {
+            return;
+        }
+
+        if (reset)
+        {
+            for (size_t pos = tail; pos != head; ++pos)
+            {
+                buffer_[pos & mask_] = T{};
+            }
+        }
+
+        tail_.store(head, std::memory_order_release);
     }
 
     // 仅生产者线程调用
